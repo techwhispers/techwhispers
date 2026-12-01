@@ -1,0 +1,73 @@
+name: Update Cooking Time
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout profile repo
+        uses: actions/checkout@v4
+
+      - name: Update Bastion cooking time in README.md
+        env:
+          BASTION_TOKEN: ${{ secrets.BASTION_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import datetime
+          import json
+          import re
+          import urllib.request
+
+          req = urllib.request.Request(
+              "https://api.github.com/repos/techwhispers/bastion",
+              headers={
+                  "Authorization": f"Bearer {__import__('os').environ['BASTION_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+              },
+          )
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode())
+
+          created_at = datetime.datetime.fromisoformat(data["created_at"].replace("Z", "+00:00"))
+          now = datetime.datetime.now(datetime.timezone.utc)
+          days = max(0, (now - created_at).days)
+
+          if days >= 30:
+              months, rem_days = divmod(days, 30)
+              duration = f"{months}mo {rem_days}d" if rem_days else f"{months}mo"
+          else:
+              duration = f"{days}d"
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          inner_width = 47
+          line_text = f"  • Bastion for Omarchy (cooking: {duration})"
+          padded = line_text.ljust(inner_width)
+          new_line = f"│  │{padded}│  │"
+
+          updated = re.sub(
+              r"│  │  • Bastion for Omarchy \(cooking: .*?\) *│  │",
+              new_line,
+              content,
+          )
+
+          if updated != content:
+              with open("README.md", "w", encoding="utf-8") as f:
+                  f.write(updated)
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || (git commit -m "Update Bastion cooking time" && git push)
+
