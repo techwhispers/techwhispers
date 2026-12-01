@@ -2,14 +2,14 @@
 
 ```text
 ┌─────────────────────────────────────────────────────┐
-│  techwhispers                                       │
-│  🐀 Baking on Omarchy                               │
+│  👨‍🍳 techwhispers                                    │
+│  🍪 Baking on Omarchy                               │
 │                                                     │
 │  $ whoami                                           │
-│  I build tools to automate workflows                │
+│  I cook tools I actually eat.                       │
 │                                                     │
 │  ┌─ In the Oven ─────────────────────────────────┐  │
-│  │  • Bastion for Omarchy (cooking: <time>)      │  │
+│  │  • Bastion CLI for Omarchy (cooking: <time>)  │  │
 │  └───────────────────────────────────────────────┘  │
 │                                                     │
 │  ┌─ Served ──────────────────────────────────────┐  │
